@@ -1,0 +1,172 @@
+*markmywords.txt*  Read Markdown in a window next to the file.
+
+Author:  Alexiisgrd
+License: MIT (see the LICENSE file)
+Requires: Vim 8.0 or later
+
+==============================================================================
+CONTENTS                                                *markmywords-contents*
+
+  1. Introduction ............................ |markmywords-intro|
+  2. Usage ................................... |markmywords-usage|
+  3. Keys in the reader ...................... |markmywords-keys|
+  4. What is shown ........................... |markmywords-display|
+  5. Options ................................. |markmywords-options|
+  6. Highlight groups ........................ |markmywords-highlight|
+  7. Limits .................................. |markmywords-limits|
+
+==============================================================================
+1. INTRODUCTION                                            *markmywords-intro*
+
+Press md in a Markdown file: after a question, a reader opens next to the
+file, like |:vsplit| does. It shows the headings, lists, tables and code
+blocks laid out with plain ASCII characters. It is up to date while you type,
+and follows the cursor of the file.
+
+Everything is written in Vim script: no program to install, no browser. It
+works with every Vim from 8.0.0000 on.
+
+==============================================================================
+2. USAGE                                                   *markmywords-usage*
+
+                                                              *markmywords-md*
+md                      In a Markdown file, Normal mode: ask where to open
+                        the reader. In the box, <CR> opens it in a vertical
+                        split on the right, "j" and "k" (or 1, 2 and 3)
+                        choose another place, <Esc> cancels.
+                        When the reader is open, md closes it.
+
+                        The key exists in Markdown files only: in the other
+                        files, md sets the mark d, as usual (see |m|). See
+                        |g:markmywords_map| to choose another key.
+
+                                                                *:MarkMyWords*
+:MarkMyWords [{where}]  Open the reader without asking, or close it. {where}
+                        is "right", "left" or "below"; the default is
+                        |g:markmywords_position|. Works in any buffer,
+                        whatever its file type.
+
+                                                         *<Plug>(markmywords)*
+<Plug>(markmywords)     What md runs. If you map it yourself, md is not
+                        mapped: >
+                            nmap <Leader>m <Plug>(markmywords)
+<
+There is one reader in a tab page. When you go to another Markdown file of the
+tab page, the reader shows that file. When you quit the file with |:q|, the
+reader closes too.
+
+==============================================================================
+3. KEYS IN THE READER                                       *markmywords-keys*
+
+  <CR>          on a link, follow it:
+                  #heading     go to that heading, in the reader
+                  a file       edit it, in the window of the Markdown file
+                  http(s)      open it in the browser
+                elsewhere, go to the same line of the Markdown file
+  ]]            next heading, takes a count
+  [[            previous heading, takes a count
+  q  md         close the reader
+
+The other keys are those of Vim: search with "/", scroll, copy...
+
+==============================================================================
+4. WHAT IS SHOWN                                         *markmywords-display*
+
+  headings      "#" in a box, "##" centered in a line of "=", "###" and
+                "####" underlined, "#####" and "######" alone
+  lists         "*", "-" and "+" for each level, numbers, [x] and [ ]
+                tasks; long items are aligned under their text
+  tables        borders, alignment of the columns; cells are wrapped when
+                the table is wider than the window
+  code          in a box with its language; a line too long goes on below,
+                after a "\" at its right
+  quotes        a "|" on the left; GitHub alerts ([!NOTE]) by their name
+  text          bold, italic, code, links and images ([image: ...]);
+                struck out text between "~"
+  HTML          the tags are removed, their text stays; comments are hidden
+  others        rules, front matter, reference links, footnotes, entities
+
+The layout is ASCII. The text of the file is shown as it is, with its accents.
+
+==============================================================================
+5. OPTIONS                                               *markmywords-options*
+
+With vim-tuner, these options are in ":Tuner vim-mark-my-words".
+
+                                                           *g:markmywords_map*
+g:markmywords_map       The key, in Markdown files. '' for no key.
+                        Default: 'md'
+
+                                                           *g:markmywords_ask*
+g:markmywords_ask       1: the key asks where to open the reader. 0: it opens
+                        at once. Default: 1
+
+                                                      *g:markmywords_position*
+g:markmywords_position  Where the reader opens: 'right', 'left' or 'below'.
+                        It is the first choice of the box. Default: 'right'
+
+                                                         *g:markmywords_focus*
+g:markmywords_focus     1: go to the reader when it opens. 0: stay in the
+                        file. Default: 0
+
+                                                          *g:markmywords_sync*
+g:markmywords_sync      1: the reader follows the cursor of the file.
+                        Default: 1
+
+                                                         *g:markmywords_width*
+g:markmywords_width     The longest line of the reader, in columns. 0: the
+                        width of the window. Default: 0
+
+                                                          *g:markmywords_urls*
+g:markmywords_urls      1: show the address of a link after its text.
+                        Default: 0
+
+                                                       *g:markmywords_browser*
+g:markmywords_browser   The command that opens web links; the address is
+                        added at the end. '': "open", "xdg-open", "wslview"
+                        or the one of Windows. Default: ''
+
+                                                     *g:markmywords_filetypes*
+g:markmywords_filetypes The file types that have the key.
+                        Default: ['markdown', 'mdx', 'rmd', 'pandoc']
+
+==============================================================================
+6. HIGHLIGHT GROUPS                                    *markmywords-highlight*
+
+The plugin has no color of its own. Its groups are linked to the standard
+ones, so they take the colors of your color scheme.
+
+  MarkMyWordsH1 ... H6            headings            (default: Title)
+  MarkMyWordsBorder               lines and boxes     (default: Comment)
+  MarkMyWordsRule                 horizontal rules    (default: Comment)
+  MarkMyWordsBullet               bullets, numbers    (default: Statement)
+  MarkMyWordsTodo                 [ ]                 (default: Statement)
+  MarkMyWordsDone                 [x]                 (default: Comment)
+  MarkMyWordsQuote                "|" of the quotes   (default: Comment)
+  MarkMyWordsAlert                NOTE, WARNING...    (default: WarningMsg)
+  MarkMyWordsCode                 code                (default: String)
+  MarkMyWordsCodeLabel            language of a block (default: Type)
+  MarkMyWordsTableHead            first row           (default: Title)
+  MarkMyWordsLink                 links               (default: Underlined)
+  MarkMyWordsUrl                  address of a link   (default: Comment)
+  MarkMyWordsImage                images              (default: Special)
+  MarkMyWordsStrike               struck out text     (default: Comment)
+  MarkMyWordsBold                 bold text           (default: bold)
+  MarkMyWordsItalic               italic text         (default: italic)
+  MarkMyWordsBoldItalic           both                (default: both)
+  MarkMyWordsMenuBackground       behind the box      (default: Comment)
+  MarkMyWordsMenuBorder           the box             (default: Normal)
+  MarkMyWordsMenuTitle            its title           (default: Title)
+  MarkMyWordsMenuSelected         the choice          (default: Visual)
+
+==============================================================================
+7. LIMITS                                                 *markmywords-limits*
+
+- Images are shown by their description, code blocks in one color.
+- The reader is updated a moment after you stop typing, not in Visual mode.
+- Vim 8.0 has no event for a window that changes size: the lines are filled
+  again when the cursor moves.
+- Emphasis and lists follow the usual cases of the CommonMark standard, not
+  all its rules.
+
+ vim:tw=78:ts=8:ft=help:norl:
