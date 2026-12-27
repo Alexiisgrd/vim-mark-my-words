@@ -339,6 +339,29 @@ function! Test_colorscheme() abort
   MarkMyWords
 endfunction
 
+" The French texts: README.fr.md, the help (same tags as in English), and the
+" descriptions of the options shown by vim-tuner.
+function! Test_french() abort
+  let tags = {}
+  for ext in ['txt', 'frx']
+    let tags[ext] = []
+    let file = glob(s:root . '/doc/*.' . ext)
+    for line in readfile(file)
+      call assert_true(strdisplaywidth(line) <= 80, file . ': ' . line)
+      call assert_notmatch('[^\x01-\x7e]', line, file)
+      call substitute(line, '\%(^\|\s\)\*\zs[^* \t|]\+\ze\*\%(\s\|$\)', '\=add(tags[ext], submatch(0))', 'g')
+    endfor
+  endfor
+  call assert_equal(uniq(sort(tags.txt)), uniq(sort(tags.frx)))
+  call assert_true(filereadable(s:root . '/README.fr.md'))
+  for spec in values(get(g:, 'tuner_registry', {}))
+    for item in [spec] + get(spec, 'options', [])
+      call assert_true(get(item, 'description_fr', '') !=# '', string(item))
+      call assert_notmatch('[^\x01-\x7e]', get(item, 'description_fr', ''))
+    endfor
+  endfor
+endfunction
+
 function! Test_ascii() abort
   for file in split(glob(s:root . '/{plugin,autoload,autoload/*,doc,test}/*.{vim,txt,sh}'), "\n")
         \ + [s:root . '/README.md']
@@ -350,7 +373,7 @@ let s:failed = 0
 let s:tests = ['Test_headings', 'Test_lists', 'Test_code', 'Test_tables',
       \ 'Test_quotes_and_rules', 'Test_inline', 'Test_links', 'Test_source_lines',
       \ 'Test_key', 'Test_options', 'Test_live', 'Test_sync', 'Test_reader_keys',
-      \ 'Test_browser', 'Test_colorscheme', 'Test_ascii']
+      \ 'Test_browser', 'Test_colorscheme', 'Test_french', 'Test_ascii']
 for s:name in s:tests
   let v:errors = []
   try

@@ -1,5 +1,7 @@
 # vim-mark-my-words
 
+English | [French](README.fr.md)
+
 **Read Markdown inside Vim.** Press `md` in a Markdown file: a reader opens
 next to it, like a `:vsplit`, with the headings, lists, tables and code blocks
 laid out in plain ASCII. For every Vim from 8.0 on.
